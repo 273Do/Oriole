@@ -36,12 +36,13 @@ impl App {
     }
 
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> std::io::Result<()> {
-        loop {
+        while !self.should_quit {
             terminal.draw(|frame| ui::render(frame, self))?;
-            if crossterm::event::read()?.is_key_press() {
-                break Ok(());
+            if let Some(key) = crossterm::event::read()?.as_key_press_event() {
+                self.handle_key(key);
             }
         }
+        Ok(())
     }
 
     fn handle_key(&mut self, key: KeyEvent) {
