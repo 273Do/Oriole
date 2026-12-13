@@ -6,7 +6,13 @@ mod statusbar;
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
+    style::{Color, Style},
+    widgets::Block,
 };
+
+use crate::app::{ActivePane, App};
+
+const MAIN_COLOR: Color = Color::Indexed(208);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AppLayout {
@@ -34,13 +40,25 @@ impl AppLayout {
     }
 }
 
-pub fn render(frame: &mut Frame) {
+pub fn render(frame: &mut Frame, app: &App) {
     let layout = AppLayout::new(frame.area());
+    let focused = |pane: ActivePane| app.active_pane == pane;
 
-    scenarios::render(frame, layout.scenarios);
-    flow::render(frame, layout.flow);
-    detail::render(frame, layout.detail);
+    scenarios::render(frame, layout.scenarios, focused(ActivePane::Scenarios));
+    flow::render(frame, layout.flow, focused(ActivePane::Flow));
+    detail::render(frame, layout.detail, focused(ActivePane::Detail));
     statusbar::render(frame, layout.statusbar);
+}
+
+fn pane_block(title: &str, focused: bool) -> Block<'_> {
+    let border_style = if focused {
+        Style::new().fg(MAIN_COLOR)
+    } else {
+        Style::new()
+    };
+    Block::bordered()
+        .title(format!(" {title} "))
+        .border_style(border_style)
 }
 
 #[cfg(test)]
@@ -55,5 +73,24 @@ mod tests {
         assert_eq!(layout.scenarios, Rect::new(0, 0, 30, 40));
         assert_eq!(layout.flow, Rect::new(30, 0, 70, 28));
         assert_eq!(layout.detail, Rect::new(30, 28, 70, 12));
+    }
+
+    #[test]
+    fn focused_pane_has_highlighted_border() {
+        use ratatui::{Terminal, backend::TestBackend};
+
+        let mut terminal = Terminal::new(TestBackend::new(100, 41)).unwrap();
+        let mut app = App::new();
+        app.active_pane = ActivePane::Flow;
+
+        terminal.draw(|frame| render(frame, &app)).unwrap();
+
+        let layout = AppLayout::new(Rect::new(0, 0, 100, 41));
+        let buffer = terminal.backend().buffer();
+
+        let corner_fg = |area: Rect| buffer[(area.x, area.y)].fg;
+        assert_eq!(corner_fg(layout.flow), MAIN_COLOR);
+        assert_eq!(corner_fg(layout.scenarios), Color::Reset);
+        assert_eq!(corner_fg(layout.detail), Color::Reset);
     }
 }

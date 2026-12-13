@@ -1,6 +1,8 @@
-use ratatui::{Frame, layout::Rect, widgets::Block};
+use ratatui::{Frame, layout::Rect};
 
-pub fn render(frame: &mut Frame, area: Rect) {
-    let block = Block::bordered().title(" Request / Response ");
+use super::pane_block;
+
+pub fn render(frame: &mut Frame, area: Rect, focused: bool) {
+    let block = pane_block("Request / Response", focused);
     frame.render_widget(block, area);
 }
