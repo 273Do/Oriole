@@ -15,7 +15,14 @@ post_bump_hooks = []
 pre_package_bump_hooks = []
 post_package_bump_hooks = []
 
-[git_hooks]
+[git_hooks.commit-msg]
+path = "hooks/commit-msg.sh"
+
+[git_hooks.pre-commit]
+path = "hooks/pre-commit.sh"
+
+[git_hooks.pre-push]
+path = "hooks/pre-push.sh"
 
 [commit_types]
 
