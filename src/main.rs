@@ -1,18 +1,10 @@
+mod app;
 mod ui;
 
-use ratatui::DefaultTerminal;
+use app::App;
 
 fn main() -> color_eyre::Result<()> {
     color_eyre::install()?;
-    ratatui::run(app)?;
+    ratatui::run(|terminal| App::new().run(terminal))?;
     Ok(())
-}
-
-fn app(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
-    loop {
-        terminal.draw(ui::render)?;
-        if crossterm::event::read()?.is_key_press() {
-            break Ok(());
-        }
-    }
 }
