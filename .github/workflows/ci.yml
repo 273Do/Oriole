@@ -29,9 +29,11 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Install cocogitto
-        uses: cocogitto/cocogitto-action@v3
+        uses: taiki-e/install-action@v2
         with:
-          check: false
+          tool: cocogitto
+      - name: Show cog version
+        run: cog --version
       - name: Check commit messages in this PR
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -39,9 +41,16 @@ jobs:
         run: |
           status=0
           for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
-            echo "::group::$(git log -1 --format='%h %s' "$sha")"
-            git log -1 --format=%B "$sha" | cog verify --ignore-fixup-commits --file - || status=1
-            echo "::endgroup::"
+            subject=$(git log -1 --format=%s "$sha")
+            case "$subject" in
+              fixup!*|squash!*|amend!*) echo "skip  $sha $subject"; continue ;;
+            esac
+            if cog verify -- "$(git log -1 --format=%B "$sha")"; then
+              echo "ok    $sha $subject"
+            else
+              echo "::error::invalid commit message: $sha $subject"
+              status=1
+            fi
           done
           exit $status
   fmt:
