@@ -1,0 +1,37 @@
+tag_prefix = "v"
+from_latest_tag = false
+ignore_merge_commits = true
+ignore_fixup_commits = true
+disable_changelog = false
+disable_bump_commit = false
+generate_mono_repository_global_tag = true
+generate_mono_repository_package_tags = true
+branch_whitelist = ["main"]
+pre = "alpha.*"
+skip_ci = "[skip ci]"
+skip_untracked = false
+pre_bump_hooks = []
+post_bump_hooks = []
+pre_package_bump_hooks = []
+post_package_bump_hooks = []
+
+[git_hooks.commit-msg]
+path = "hooks/commit-msg.sh"
+
+[git_hooks.pre-commit]
+path = "hooks/pre-commit.sh"
+
+[git_hooks.pre-push]
+path = "hooks/pre-push.sh"
+
+[commit_types]
+
+[changelog]
+path = "CHANGELOG.md"
+template = "remote"
+remote = "github.com"
+owner = "273Do"
+repository = "Oriole"
+authors = [{ signature = "273Do", username = "273Do" }]
+
+[bump_profiles]
