@@ -54,7 +54,7 @@ fn pane_block(title: &str, focused: bool) -> Block<'_> {
     let border_style = if focused {
         Style::new().fg(MAIN_COLOR)
     } else {
-        Style::new()
+        Style::new().fg(Color::DarkGray)
     };
     Block::bordered()
         .title(format!(" {title} "))
@@ -90,7 +90,26 @@ mod tests {
 
         let corner_fg = |area: Rect| buffer[(area.x, area.y)].fg;
         assert_eq!(corner_fg(layout.flow), MAIN_COLOR);
-        assert_eq!(corner_fg(layout.scenarios), Color::Reset);
-        assert_eq!(corner_fg(layout.detail), Color::Reset);
+        assert_eq!(corner_fg(layout.scenarios), Color::DarkGray);
+        assert_eq!(corner_fg(layout.detail), Color::DarkGray);
+    }
+
+    #[test]
+    fn statusbar_keys_are_bold_main_color() {
+        use ratatui::{Terminal, backend::TestBackend, style::Modifier};
+
+        let mut terminal = Terminal::new(TestBackend::new(100, 41)).unwrap();
+        terminal.draw(|frame| render(frame, &App::new())).unwrap();
+
+        let statusbar = AppLayout::new(Rect::new(0, 0, 100, 41)).statusbar;
+        let buffer = terminal.backend().buffer();
+        let key = &buffer[(statusbar.x + 1, statusbar.y)];
+        let desc = &buffer[(statusbar.x + 4, statusbar.y)];
+
+        assert_eq!(key.symbol(), "E");
+        assert_eq!(key.fg, MAIN_COLOR);
+        assert!(key.modifier.contains(Modifier::BOLD));
+        assert_eq!(desc.symbol(), ":");
+        assert!(desc.modifier.contains(Modifier::DIM));
     }
 }
