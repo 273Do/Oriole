@@ -47,7 +47,7 @@ impl App {
 
     fn handle_key(&mut self, key: KeyEvent) {
         match key.code {
-            KeyCode::Char('q') | KeyCode::Esc => self.should_quit = true,
+            KeyCode::Esc => self.should_quit = true,
             KeyCode::Tab => self.active_pane = self.active_pane.next(),
             _ => {}
         }
