@@ -1,4 +1,4 @@
-use crossterm::event::{KeyCode, KeyEvent};
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
 use crate::ui;
@@ -25,6 +25,7 @@ impl ActivePane {
 pub struct App {
     pub active_pane: ActivePane,
     pub should_quit: bool,
+    pub scenarios_collapsed: bool,
 }
 
 impl App {
@@ -32,6 +33,7 @@ impl App {
         App {
             active_pane: ActivePane::Scenarios,
             should_quit: false,
+            scenarios_collapsed: false,
         }
     }
 
@@ -48,8 +50,99 @@ impl App {
     fn handle_key(&mut self, key: KeyEvent) {
         match key.code {
             KeyCode::Esc => self.should_quit = true,
-            KeyCode::Tab => self.active_pane = self.active_pane.next(),
+            KeyCode::Tab => self.focus_next(),
+            KeyCode::Char('b') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.toggle_scenarios();
+            }
             _ => {}
+        }
+    }
+
+    fn focus_next(&mut self) {
+        let mut next = self.active_pane.next();
+        if self.scenarios_collapsed && next == ActivePane::Scenarios {
+            next = next.next();
+        }
+        self.active_pane = next;
+    }
+
+    fn toggle_scenarios(&mut self) {
+        self.scenarios_collapsed = !self.scenarios_collapsed;
+        if self.scenarios_collapsed && self.active_pane == ActivePane::Scenarios {
+            self.active_pane = ActivePane::Flow;
+        } else if !self.scenarios_collapsed {
+            self.active_pane = ActivePane::Scenarios;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn press(app: &mut App, key: KeyEvent) {
+        app.handle_key(key);
+    }
+
+    fn ctrl_b() -> KeyEvent {
+        KeyEvent::new(KeyCode::Char('b'), KeyModifiers::CONTROL)
+    }
+
+    #[test]
+    fn ctrl_b_toggles_scenarios_pane() {
+        let mut app = App::new();
+        assert!(!app.scenarios_collapsed);
+
+        press(&mut app, ctrl_b());
+        assert!(app.scenarios_collapsed);
+
+        press(&mut app, ctrl_b());
+        assert!(!app.scenarios_collapsed);
+    }
+
+    #[test]
+    fn plain_b_does_not_toggle() {
+        let mut app = App::new();
+        press(&mut app, KeyEvent::from(KeyCode::Char('b')));
+        assert!(!app.scenarios_collapsed);
+    }
+
+    #[test]
+    fn collapsing_moves_focus_off_scenarios() {
+        let mut app = App::new();
+        assert_eq!(app.active_pane, ActivePane::Scenarios);
+
+        press(&mut app, ctrl_b());
+        assert_eq!(app.active_pane, ActivePane::Flow);
+    }
+
+    #[test]
+    fn collapsing_keeps_focus_on_other_panes() {
+        let mut app = App::new();
+        app.active_pane = ActivePane::Detail;
+
+        press(&mut app, ctrl_b());
+        assert_eq!(app.active_pane, ActivePane::Detail);
+    }
+
+    #[test]
+    fn tab_skips_collapsed_scenarios() {
+        let mut app = App::new();
+        press(&mut app, ctrl_b()); // Flow
+
+        press(&mut app, KeyEvent::from(KeyCode::Tab));
+        assert_eq!(app.active_pane, ActivePane::Detail);
+
+        press(&mut app, KeyEvent::from(KeyCode::Tab));
+        assert_eq!(app.active_pane, ActivePane::Flow);
+    }
+
+    #[test]
+    fn tab_cycles_all_panes_when_open() {
+        let mut app = App::new();
+        for expected in [ActivePane::Flow, ActivePane::Detail, ActivePane::Scenarios] {
+            press(&mut app, KeyEvent::from(KeyCode::Tab));
+            assert_eq!(app.active_pane, expected);
         }
     }
 }
