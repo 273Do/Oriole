@@ -6,14 +6,14 @@ mod statusbar;
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
-    style::{Color, Modifier, Style},
+    style::Style,
     widgets::Block,
 };
 
-use crate::app::{ActivePane, App};
-
-const MAIN_COLOR: Color = Color::Indexed(208);
-const INACTIVE_STYLE: Style = Style::new().add_modifier(Modifier::DIM);
+use crate::{
+    app::{ActivePane, App},
+    constants::color::{INACTIVE_STYLE, MAIN_COLOR},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AppLayout {
@@ -71,6 +71,8 @@ fn pane_block(title: &str, focused: bool) -> Block<'_> {
 
 #[cfg(test)]
 mod tests {
+    use ratatui::style::Modifier;
+
     use super::*;
 
     #[test]
@@ -119,7 +121,7 @@ mod tests {
 
     #[test]
     fn statusbar_keys_are_bold_main_color() {
-        use ratatui::{Terminal, backend::TestBackend, style::Modifier};
+        use ratatui::{Terminal, backend::TestBackend};
 
         let mut terminal = Terminal::new(TestBackend::new(100, 41)).unwrap();
         terminal.draw(|frame| render(frame, &App::new())).unwrap();

@@ -6,7 +6,7 @@ use ratatui::{
     widgets::Paragraph,
 };
 
-use super::{INACTIVE_STYLE, MAIN_COLOR};
+use crate::constants::color::{INACTIVE_STYLE, MAIN_COLOR};
 
 const KEY_HINTS: &[(&str, &str)] = &[
     ("Esc", "quit"),
