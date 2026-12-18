@@ -2,6 +2,7 @@ mod detail;
 mod flow;
 mod scenarios;
 mod statusbar;
+mod theme;
 
 use ratatui::{
     Frame,
@@ -10,10 +11,8 @@ use ratatui::{
     widgets::Block,
 };
 
-use crate::{
-    app::{ActivePane, App},
-    constants::color::{INACTIVE_STYLE, MAIN_COLOR},
-};
+use self::theme::{INACTIVE_STYLE, MAIN_COLOR};
+use crate::app::{ActivePane, App};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AppLayout {
