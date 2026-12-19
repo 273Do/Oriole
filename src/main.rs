@@ -1,4 +1,5 @@
 mod app;
+mod loader;
 mod ui;
 
 use app::App;
