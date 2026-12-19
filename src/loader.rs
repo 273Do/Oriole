@@ -7,7 +7,7 @@ use std::{
 };
 
 pub use raw::Document;
-pub use validate::{ValidationError, ValidationErrorKind};
+pub use validate::ValidationError;
 
 #[derive(Debug)]
 pub enum LoadError {
@@ -55,4 +55,24 @@ pub fn parse(text: &str) -> Result<Document, LoadError> {
     let doc: Document = serde_yaml::from_str(text).map_err(LoadError::Parse)?;
     validate::validate(&doc).map_err(LoadError::Invalid)?;
     Ok(doc)
+}
+
+#[cfg(test)]
+pub fn test_document() -> Document {
+    parse(
+        r#"
+version: 1
+name: test
+environment:
+  base_url: https://api.example.com
+scenarios:
+  - name: s
+    workflows:
+      - name: w
+        steps:
+          - name: ping
+            request: { method: GET, url: /ping }
+"#,
+    )
+    .expect("test document must be valid")
 }

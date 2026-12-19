@@ -99,7 +99,7 @@ mod tests {
         use ratatui::{Terminal, backend::TestBackend};
 
         let mut terminal = Terminal::new(TestBackend::new(100, 41)).unwrap();
-        let mut app = App::new();
+        let mut app = App::new(crate::loader::test_document());
         app.active_pane = ActivePane::Flow;
 
         terminal.draw(|frame| render(frame, &app)).unwrap();
@@ -123,7 +123,9 @@ mod tests {
         use ratatui::{Terminal, backend::TestBackend};
 
         let mut terminal = Terminal::new(TestBackend::new(100, 41)).unwrap();
-        terminal.draw(|frame| render(frame, &App::new())).unwrap();
+        terminal
+            .draw(|frame| render(frame, &App::new(crate::loader::test_document())))
+            .unwrap();
 
         let statusbar = AppLayout::new(Rect::new(0, 0, 100, 41), false).statusbar;
         let buffer = terminal.backend().buffer();
