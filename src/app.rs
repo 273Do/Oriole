@@ -1,7 +1,7 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
-use crate::ui;
+use crate::{loader::Document, ui};
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum ActivePane {
@@ -21,16 +21,18 @@ impl ActivePane {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct App {
+    pub document: Document,
     pub active_pane: ActivePane,
     pub should_quit: bool,
     pub scenarios_collapsed: bool,
 }
 
 impl App {
-    pub fn new() -> App {
+    pub fn new(document: Document) -> App {
         App {
+            document,
             active_pane: ActivePane::Scenarios,
             should_quit: false,
             scenarios_collapsed: false,
@@ -90,7 +92,7 @@ mod tests {
 
     #[test]
     fn ctrl_b_toggles_scenarios_pane() {
-        let mut app = App::new();
+        let mut app = App::new(crate::loader::test_document());
         assert!(!app.scenarios_collapsed);
 
         press(&mut app, ctrl_b());
@@ -102,14 +104,14 @@ mod tests {
 
     #[test]
     fn plain_b_does_not_toggle() {
-        let mut app = App::new();
+        let mut app = App::new(crate::loader::test_document());
         press(&mut app, KeyEvent::from(KeyCode::Char('b')));
         assert!(!app.scenarios_collapsed);
     }
 
     #[test]
     fn collapsing_moves_focus_off_scenarios() {
-        let mut app = App::new();
+        let mut app = App::new(crate::loader::test_document());
         assert_eq!(app.active_pane, ActivePane::Scenarios);
 
         press(&mut app, ctrl_b());
@@ -118,7 +120,7 @@ mod tests {
 
     #[test]
     fn collapsing_keeps_focus_on_other_panes() {
-        let mut app = App::new();
+        let mut app = App::new(crate::loader::test_document());
         app.active_pane = ActivePane::Detail;
 
         press(&mut app, ctrl_b());
@@ -127,7 +129,7 @@ mod tests {
 
     #[test]
     fn tab_skips_collapsed_scenarios() {
-        let mut app = App::new();
+        let mut app = App::new(crate::loader::test_document());
         press(&mut app, ctrl_b()); // Flow
 
         press(&mut app, KeyEvent::from(KeyCode::Tab));
@@ -139,7 +141,7 @@ mod tests {
 
     #[test]
     fn tab_cycles_all_panes_when_open() {
-        let mut app = App::new();
+        let mut app = App::new(crate::loader::test_document());
         for expected in [ActivePane::Flow, ActivePane::Detail, ActivePane::Scenarios] {
             press(&mut app, KeyEvent::from(KeyCode::Tab));
             assert_eq!(app.active_pane, expected);
