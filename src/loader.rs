@@ -1,3 +1,4 @@
+#[expect(dead_code, reason = "runner / UI から使うまでの一時措置")]
 mod raw;
 mod validate;
 

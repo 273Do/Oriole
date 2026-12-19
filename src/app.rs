@@ -23,6 +23,7 @@ impl ActivePane {
 
 #[derive(Debug)]
 pub struct App {
+    #[expect(dead_code, reason = "UI から使うまでの一時措置")]
     pub document: Document,
     pub active_pane: ActivePane,
     pub should_quit: bool,
