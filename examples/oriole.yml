@@ -1,0 +1,77 @@
+# Oriole project file. Place it at the root of your project.
+# Shared settings and shared steps live here; every `*.yml` in the
+# `scenarios` directory is loaded as a scenario.
+#
+# ---------------------------------------------------------------------------
+# Steps are named. Oriole builds the flow from references between them:
+# - `{{ <step>.<value> }}` makes a step run after <step>.
+# - `after: [<step>, ...]` does the same when no value is passed.
+# - Steps that do not depend on each other run in parallel.
+# - Each step runs at most once per run. Written order does not matter;
+#   a cycle is an error.
+# - Running a scenario runs all its steps. Running one step runs only that
+#   step and the steps it depends on (traced back through references).
+#
+# Step
+#   create_post:                  name, used in references
+#     post: /posts                one of get/post/put/patch/delete/head/options
+#     headers: { ... }            optional, merged over inherited headers
+#     body: { ... }               optional
+#     extract:                    optional, values other steps can reference
+#       id: body.data.id          path: status, headers.<name>, body.<path>
+#     after: [replace_post]       optional
+#
+# Expressions: {{ ... }}
+#   <step>.<value>   value extracted by a step in this scenario or in this file
+#   vars.<name>      `vars` below
+#   env.<NAME>       environment variable
+#   Body paths use `.` for fields and `[0]` for array items: body.data[0].id
+#
+# Headers are inherited: this file > scenario > step.
+# Set a header to `null` to remove an inherited one.
+# ---------------------------------------------------------------------------
+
+version: 1
+name: Blog Platform API
+description: End-to-end checks for the blog platform REST API
+
+# Directory of scenario files, relative to this file.
+scenarios: ./oriole
+
+environment:
+  base_url: https://api.example.com/v1
+  timeout: 10s
+
+vars:
+  email: alice@example.com
+  password: "{{ env.USER_PASSWORD }}"
+  admin_email: admin@example.com
+  admin_password: "{{ env.ADMIN_PASSWORD }}"
+
+# Every step references sign_in through this header, so sign_in runs first
+# (once) whenever a step needs it.
+headers:
+  Accept: application/json
+  Authorization: Bearer {{ sign_in.token }}
+
+# Shared steps, usable from every scenario.
+steps:
+  sign_in:
+    post: /auth/login
+    headers:
+      Authorization: null
+    body:
+      email: "{{ vars.email }}"
+      password: "{{ vars.password }}"
+    extract:
+      token: body.data.access_token
+
+  admin_sign_in:
+    post: /auth/login
+    headers:
+      Authorization: null
+    body:
+      email: "{{ vars.admin_email }}"
+      password: "{{ vars.admin_password }}"
+    extract:
+      token: body.data.access_token

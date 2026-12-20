@@ -1,0 +1,35 @@
+name: Admin
+description: Operations that require the admin role
+
+headers:
+  Authorization: Bearer {{ admin_sign_in.token }}
+
+steps:
+  find_user:
+    get: /admin/users?email={{ vars.email }}
+    extract:
+      id: body.data[0].id
+
+  suspend_user:
+    patch: /admin/users/{{ find_user.id }}
+    body:
+      status: suspended
+      reason: Automated moderation test
+
+  restore_user:
+    patch: /admin/users/{{ find_user.id }}
+    body:
+      status: active
+    after: [suspend_user]
+
+  metrics_options:
+    options: /internal/metrics
+    headers:
+      Authorization: null
+      X-API-Key: "{{ env.API_KEY }}"
+
+  metrics:
+    get: /internal/metrics
+    headers:
+      Authorization: null
+      X-API-Key: "{{ env.API_KEY }}"

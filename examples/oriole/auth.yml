@@ -1,0 +1,26 @@
+name: Authentication
+description: The authentication API itself
+
+headers:
+  Authorization: null
+
+steps:
+  login:
+    post: /auth/login
+    body:
+      email: "{{ vars.email }}"
+      password: "{{ vars.password }}"
+    extract:
+      refresh_token: body.data.refresh_token
+
+  refresh:
+    post: /auth/refresh
+    body:
+      refresh_token: "{{ login.refresh_token }}"
+    extract:
+      access_token: body.data.access_token
+
+  use_refreshed_token:
+    get: /users/me
+    headers:
+      Authorization: Bearer {{ refresh.access_token }}

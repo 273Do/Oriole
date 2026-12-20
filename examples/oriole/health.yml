@@ -1,0 +1,12 @@
+name: Health
+description: Make sure the service is up
+
+headers:
+  Authorization: null
+
+steps:
+  liveness:
+    head: /health/live
+
+  readiness:
+    get: /health/ready
