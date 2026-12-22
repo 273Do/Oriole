@@ -10,6 +10,7 @@ edition = "2024"
 color-eyre = "0.6.5"
 crossterm = "0.29.0"
 humantime-serde = "1.1.1"
+indexmap = { version = "2.15.0", features = ["serde"] }
 ratatui = "0.30.2"
 serde = { version = "1.0", features = ["derive"] }
 serde_yaml = "0.9"
