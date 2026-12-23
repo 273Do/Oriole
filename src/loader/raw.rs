@@ -11,6 +11,8 @@ pub type Steps = IndexMap<String, Step>;
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Project {
+    #[serde(skip)]
+    pub file: PathBuf,
     pub version: u32,
     pub name: String,
     pub description: Option<String>,
@@ -36,6 +38,8 @@ pub struct Environment {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Scenario {
+    #[serde(skip)]
+    pub file: PathBuf,
     pub name: String,
     pub description: Option<String>,
     #[serde(default)]
