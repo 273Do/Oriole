@@ -1,0 +1,46 @@
+name: Posts
+description: Full lifecycle of a blog post
+
+steps:
+  create_post:
+    post: /posts
+    body:
+      title: Hello from Oriole
+      content: This post was created by an Oriole workflow.
+      status: draft
+    extract:
+      id: body.data.id
+      slug: body.data.slug
+
+  replace_post:
+    put: /posts/{{ create_post.id }}
+    body:
+      title: Hello again from Oriole
+      content: The content has been rewritten.
+      status: draft
+
+  publish_post:
+    patch: /posts/{{ create_post.id }}
+    body:
+      status: published
+    after: [replace_post]
+
+  view_public:
+    get: /public/posts/{{ create_post.slug }}
+    headers:
+      Authorization: null
+    after: [publish_post]
+
+  add_comment:
+    post: /posts/{{ create_post.id }}/comments
+    body:
+      content: Nice post!
+    extract:
+      id: body.data.id
+
+  delete_comment:
+    delete: /posts/{{ create_post.id }}/comments/{{ add_comment.id }}
+
+  delete_post:
+    delete: /posts/{{ create_post.id }}
+    after: [view_public, delete_comment]

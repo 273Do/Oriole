@@ -1,0 +1,17 @@
+name: Dashboard
+description: Load everything the user dashboard needs
+
+steps:
+  profile:
+    get: /users/me
+    extract:
+      user_id: body.data.id
+
+  recent_posts:
+    get: /users/{{ profile.user_id }}/posts?limit=10&sort=-created_at
+
+  unread_notifications:
+    get: /users/{{ profile.user_id }}/notifications?unread=true
+
+  stats:
+    get: /users/{{ profile.user_id }}/stats
