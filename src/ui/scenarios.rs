@@ -30,7 +30,7 @@ pub fn render(frame: &mut Frame, area: Rect, app: &App, focused: bool) {
     frame.render_stateful_widget(
         list,
         area,
-        &mut ListState::default().with_selected(Some(app.selected_scenario_index())),
+        &mut ListState::default().with_selected(Some(app.scenarios.selected_index(doc))),
     );
 }
 
@@ -56,7 +56,7 @@ mod tests {
         let mut app = App::new(crate::loader::test_document());
         app.document.project.file = "examples/oriole.yml".into();
         app.document.scenarios[0].file = "examples/oriole/s.yml".into();
-        app.selected_scenario_id = Some(app.document.scenarios[0].id);
+        app.scenarios.selected_id = Some(app.document.scenarios[0].id);
 
         let mut terminal = Terminal::new(TestBackend::new(30, 6)).unwrap();
         terminal
