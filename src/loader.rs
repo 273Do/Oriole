@@ -8,6 +8,7 @@ use std::{
 };
 
 use serde::de::DeserializeOwned;
+use uuid::Uuid;
 
 pub use raw::{Project, Scenario};
 pub use validate::ValidationError;
@@ -16,6 +17,12 @@ pub use validate::ValidationError;
 pub struct Document {
     pub project: Project,
     pub scenarios: Vec<Scenario>,
+}
+
+impl Document {
+    pub fn entry_ids(&self) -> impl Iterator<Item = Uuid> + '_ {
+        std::iter::once(self.project.id).chain(self.scenarios.iter().map(|s| s.id))
+    }
 }
 
 #[derive(Debug)]

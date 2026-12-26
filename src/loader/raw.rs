@@ -12,6 +12,8 @@ pub type Steps = IndexMap<String, Step>;
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Project {
+    #[serde(skip, default = "Uuid::new_v4")]
+    pub id: Uuid,
     #[serde(skip)]
     pub file: PathBuf,
     pub version: u32,

@@ -1,5 +1,6 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
+use uuid::Uuid;
 
 use crate::{loader::Document, ui};
 
@@ -23,8 +24,9 @@ impl ActivePane {
 
 #[derive(Debug)]
 pub struct App {
-    #[expect(dead_code, reason = "UI から使うまでの一時措置")]
     pub document: Document,
+    pub selected_scenario_id: Option<Uuid>,
+
     pub active_pane: ActivePane,
     pub should_quit: bool,
     pub scenarios_collapsed: bool,
@@ -34,6 +36,8 @@ impl App {
     pub fn new(document: Document) -> App {
         App {
             document,
+            selected_scenario_id: None,
+
             active_pane: ActivePane::Scenarios,
             should_quit: false,
             scenarios_collapsed: false,
@@ -57,8 +61,33 @@ impl App {
             KeyCode::Char('b') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.toggle_scenarios();
             }
+            KeyCode::Up | KeyCode::Char('k') if self.active_pane == ActivePane::Scenarios => {
+                self.move_selection(-1);
+            }
+            KeyCode::Down | KeyCode::Char('j') if self.active_pane == ActivePane::Scenarios => {
+                self.move_selection(1);
+            }
             _ => {}
         }
+    }
+
+    fn move_selection(&mut self, delta: isize) {
+        let entries: Vec<_> = self.scenario_entries().collect();
+        let current = self.selected_scenario_index();
+        let next = current
+            .saturating_add_signed(delta)
+            .min(entries.len().saturating_sub(1));
+        self.selected_scenario_id = entries[next];
+    }
+
+    pub fn scenario_entries(&self) -> impl Iterator<Item = Option<Uuid>> + '_ {
+        std::iter::once(None).chain(self.document.entry_ids().map(Some))
+    }
+
+    pub fn selected_scenario_index(&self) -> usize {
+        self.scenario_entries()
+            .position(|entry| entry == self.selected_scenario_id)
+            .unwrap_or(0)
     }
 
     fn focus_next(&mut self) {
@@ -138,6 +167,46 @@ mod tests {
 
         press(&mut app, KeyEvent::from(KeyCode::Tab));
         assert_eq!(app.active_pane, ActivePane::Flow);
+    }
+
+    #[test]
+    fn all_is_selected_on_start() {
+        let app = App::new(crate::loader::test_document());
+        assert_eq!(app.selected_scenario_id, None);
+        assert_eq!(app.selected_scenario_index(), 0);
+    }
+
+    #[test]
+    fn arrow_keys_move_scenario_selection_and_stop_at_edges() {
+        let mut app = App::new(crate::loader::test_document());
+        let project = app.document.project.id;
+        let scenario = app.document.scenarios[0].id;
+
+        press(&mut app, KeyEvent::from(KeyCode::Up));
+        assert_eq!(app.selected_scenario_id, None, "stays on All");
+
+        press(&mut app, KeyEvent::from(KeyCode::Down));
+        assert_eq!(app.selected_scenario_id, Some(project));
+
+        press(&mut app, KeyEvent::from(KeyCode::Down));
+        assert_eq!(app.selected_scenario_id, Some(scenario));
+
+        press(&mut app, KeyEvent::from(KeyCode::Char('j')));
+        assert_eq!(app.selected_scenario_id, Some(scenario));
+
+        press(&mut app, KeyEvent::from(KeyCode::Char('k')));
+        assert_eq!(app.selected_scenario_id, Some(project));
+
+        press(&mut app, KeyEvent::from(KeyCode::Char('k')));
+        assert_eq!(app.selected_scenario_id, None, "back to All");
+    }
+
+    #[test]
+    fn arrow_keys_do_nothing_outside_scenarios_pane() {
+        let mut app = App::new(crate::loader::test_document());
+        app.active_pane = ActivePane::Flow;
+        press(&mut app, KeyEvent::from(KeyCode::Down));
+        assert_eq!(app.selected_scenario_id, None);
     }
 
     #[test]
