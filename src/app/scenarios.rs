@@ -11,8 +11,8 @@ pub struct ScenariosPane {
 impl ScenariosPane {
     pub fn handle_key(&mut self, key: KeyEvent, doc: &Document) {
         match key.code {
-            KeyCode::Up | KeyCode::Char('k') => self.move_selection(doc, -1),
-            KeyCode::Down | KeyCode::Char('j') => self.move_selection(doc, 1),
+            KeyCode::Up => self.move_selection(doc, -1),
+            KeyCode::Down => self.move_selection(doc, 1),
             _ => {}
         }
     }
@@ -29,11 +29,9 @@ impl ScenariosPane {
 
     fn move_selection(&mut self, doc: &Document, delta: isize) {
         let entries: Vec<_> = Self::entries(doc).collect();
-        let next = self
-            .selected_index(doc)
-            .saturating_add_signed(delta)
-            .min(entries.len().saturating_sub(1));
-        self.selected_id = entries[next];
+        let len = entries.len() as isize;
+        let next = (self.selected_index(doc) as isize + delta).rem_euclid(len);
+        self.selected_id = entries[next as usize];
     }
 }
 
@@ -50,7 +48,7 @@ mod tests {
     }
 
     #[test]
-    fn arrow_keys_move_selection_and_stop_at_edges() {
+    fn arrow_keys_move_selection_and_wrap_around() {
         let doc = crate::loader::test_document();
         let mut pane = ScenariosPane::default();
         let project = doc.project.id;
@@ -60,11 +58,11 @@ mod tests {
             pane.selected_id
         };
 
-        assert_eq!(press(KeyCode::Up), None, "stays on All");
         assert_eq!(press(KeyCode::Down), Some(project));
         assert_eq!(press(KeyCode::Down), Some(scenario));
-        assert_eq!(press(KeyCode::Char('j')), Some(scenario), "stays on last");
-        assert_eq!(press(KeyCode::Char('k')), Some(project));
-        assert_eq!(press(KeyCode::Char('k')), None, "back to All");
+        assert_eq!(press(KeyCode::Down), None, "wraps from last to All");
+        assert_eq!(press(KeyCode::Up), Some(scenario), "wraps from All to last");
+        assert_eq!(press(KeyCode::Up), Some(project));
+        assert_eq!(press(KeyCode::Up), None);
     }
 }
