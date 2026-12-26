@@ -2,6 +2,7 @@ use std::{path::PathBuf, time::Duration};
 
 use indexmap::IndexMap;
 use serde::Deserialize;
+use uuid::Uuid;
 
 pub type Headers = IndexMap<String, Option<String>>;
 
@@ -38,6 +39,8 @@ pub struct Environment {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Scenario {
+    #[serde(skip, default = "Uuid::new_v4")]
+    pub id: Uuid,
     #[serde(skip)]
     pub file: PathBuf,
     pub name: String,
@@ -60,6 +63,7 @@ pub struct Scenario {
 #[derive(Debug, Deserialize)]
 #[serde(try_from = "StepFields")]
 pub struct Step {
+    pub id: Uuid,
     pub method: Method,
     pub path: String,
     pub headers: Headers,
@@ -124,6 +128,7 @@ impl TryFrom<StepFields> for Step {
         }
 
         Ok(Self {
+            id: Uuid::new_v4(),
             method,
             path,
             headers: f.headers,
@@ -136,7 +141,29 @@ impl TryFrom<StepFields> for Step {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
     use super::*;
+
+    #[test]
+    fn scenarios_and_steps_get_unique_ids() {
+        let yaml = "name: s\nsteps:\n  a:\n    get: /a\n  b:\n    get: /b\n";
+        let first: Scenario = serde_yaml::from_str(yaml).unwrap();
+        let second: Scenario = serde_yaml::from_str(yaml).unwrap();
+
+        let ids: HashSet<Uuid> = [&first, &second]
+            .into_iter()
+            .flat_map(|s| std::iter::once(s.id).chain(s.steps.values().map(|step| step.id)))
+            .collect();
+        assert_eq!(ids.len(), 6, "every scenario and step needs its own id");
+        assert!(!ids.contains(&Uuid::nil()));
+    }
+
+    #[test]
+    fn id_cannot_be_written_in_yaml() {
+        let err = serde_yaml::from_str::<Scenario>("id: x\nname: s\nsteps: {}\n").unwrap_err();
+        assert!(err.to_string().contains("unknown field `id`"), "{err}");
+    }
 
     fn step(yaml: &str) -> Result<Step, serde_yaml::Error> {
         serde_yaml::from_str(yaml)
