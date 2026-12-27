@@ -54,7 +54,7 @@ pub fn render(frame: &mut Frame, app: &App) {
     }
     flow::render(frame, layout.flow, focused(ActivePane::Flow));
     detail::render(frame, layout.detail, focused(ActivePane::Detail));
-    statusbar::render(frame, layout.statusbar);
+    statusbar::render(frame, layout.statusbar, app);
 }
 
 fn pane_block(title: &str, focused: bool) -> Block<'_> {
