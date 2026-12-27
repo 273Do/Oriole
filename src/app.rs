@@ -1,6 +1,9 @@
+mod scenarios;
+
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
+pub use self::scenarios::ScenariosPane;
 use crate::{loader::Document, ui};
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -23,8 +26,9 @@ impl ActivePane {
 
 #[derive(Debug)]
 pub struct App {
-    #[expect(dead_code, reason = "UI から使うまでの一時措置")]
     pub document: Document,
+    pub scenarios: ScenariosPane,
+
     pub active_pane: ActivePane,
     pub should_quit: bool,
     pub scenarios_collapsed: bool,
@@ -34,6 +38,8 @@ impl App {
     pub fn new(document: Document) -> App {
         App {
             document,
+            scenarios: ScenariosPane::default(),
+
             active_pane: ActivePane::Scenarios,
             should_quit: false,
             scenarios_collapsed: false,
@@ -57,7 +63,10 @@ impl App {
             KeyCode::Char('b') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.toggle_scenarios();
             }
-            _ => {}
+            _ => match self.active_pane {
+                ActivePane::Scenarios => self.scenarios.handle_key(key, &self.document),
+                ActivePane::Flow | ActivePane::Detail => {}
+            },
         }
     }
 
@@ -138,6 +147,21 @@ mod tests {
 
         press(&mut app, KeyEvent::from(KeyCode::Tab));
         assert_eq!(app.active_pane, ActivePane::Flow);
+    }
+
+    #[test]
+    fn keys_go_to_scenarios_pane_when_focused() {
+        let mut app = App::new(crate::loader::test_document());
+        press(&mut app, KeyEvent::from(KeyCode::Down));
+        assert_eq!(app.scenarios.selected_id, Some(app.document.project.id));
+    }
+
+    #[test]
+    fn keys_do_not_reach_scenarios_pane_when_unfocused() {
+        let mut app = App::new(crate::loader::test_document());
+        app.active_pane = ActivePane::Flow;
+        press(&mut app, KeyEvent::from(KeyCode::Down));
+        assert_eq!(app.scenarios.selected_id, None);
     }
 
     #[test]

@@ -50,11 +50,11 @@ pub fn render(frame: &mut Frame, app: &App) {
     let focused = |pane: ActivePane| app.active_pane == pane;
 
     if let Some(area) = layout.scenarios {
-        scenarios::render(frame, area, focused(ActivePane::Scenarios));
+        scenarios::render(frame, area, app, focused(ActivePane::Scenarios));
     }
     flow::render(frame, layout.flow, focused(ActivePane::Flow));
     detail::render(frame, layout.detail, focused(ActivePane::Detail));
-    statusbar::render(frame, layout.statusbar);
+    statusbar::render(frame, layout.statusbar, app);
 }
 
 fn pane_block(title: &str, focused: bool) -> Block<'_> {
