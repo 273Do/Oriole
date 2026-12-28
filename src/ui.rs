@@ -26,15 +26,15 @@ impl AppLayout {
     pub fn new(area: Rect, scenarios_collapsed: bool) -> Self {
         let [main, statusbar] =
             Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(area);
-        let (scenarios, right) = if scenarios_collapsed {
-            (None, main)
+        let [side, flow] =
+            Layout::horizontal([Constraint::Percentage(30), Constraint::Fill(1)]).areas(main);
+        let (scenarios, detail) = if scenarios_collapsed {
+            (None, side)
         } else {
-            let [scenarios, right] =
-                Layout::horizontal([Constraint::Percentage(30), Constraint::Fill(1)]).areas(main);
-            (Some(scenarios), right)
+            let [scenarios, detail] =
+                Layout::vertical([Constraint::Percentage(30), Constraint::Fill(1)]).areas(side);
+            (Some(scenarios), detail)
         };
-        let [flow, detail] =
-            Layout::vertical([Constraint::Percentage(70), Constraint::Fill(1)]).areas(right);
 
         Self {
             scenarios,
@@ -79,18 +79,18 @@ mod tests {
         let layout = AppLayout::new(Rect::new(0, 0, 100, 41), false);
 
         assert_eq!(layout.statusbar, Rect::new(0, 40, 100, 1));
-        assert_eq!(layout.scenarios, Some(Rect::new(0, 0, 30, 40)));
-        assert_eq!(layout.flow, Rect::new(30, 0, 70, 28));
-        assert_eq!(layout.detail, Rect::new(30, 28, 70, 12));
+        assert_eq!(layout.scenarios, Some(Rect::new(0, 0, 30, 12)));
+        assert_eq!(layout.detail, Rect::new(0, 12, 30, 28));
+        assert_eq!(layout.flow, Rect::new(30, 0, 70, 40));
     }
 
     #[test]
-    fn collapsed_scenarios_gives_full_width_to_right_side() {
+    fn collapsed_scenarios_gives_full_height_to_detail() {
         let layout = AppLayout::new(Rect::new(0, 0, 100, 41), true);
 
         assert_eq!(layout.scenarios, None);
-        assert_eq!(layout.flow, Rect::new(0, 0, 100, 28));
-        assert_eq!(layout.detail, Rect::new(0, 28, 100, 12));
+        assert_eq!(layout.detail, Rect::new(0, 0, 30, 40));
+        assert_eq!(layout.flow, Rect::new(30, 0, 70, 40));
         assert_eq!(layout.statusbar, Rect::new(0, 40, 100, 1));
     }
 
