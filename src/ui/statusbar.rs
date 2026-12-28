@@ -67,7 +67,7 @@ mod tests {
 
         assert!(left.contains("Esc: quit"), "{left:?}");
         assert!(!left.contains("select"), "{left:?}");
-        assert!(right.trim_end().ends_with("↑↓: select"), "{right:?}");
+        assert!(right.trim_end().ends_with("Space: run flow"), "{right:?}");
     }
 
     #[test]
