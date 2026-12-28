@@ -10,11 +10,7 @@ use crate::app::{ActivePane, App};
 
 type KeyHint = (&'static str, &'static str);
 
-const GLOBAL_KEY_HINTS: &[KeyHint] = &[
-    ("Esc", "quit"),
-    ("Tab", "focus pane"),
-    ("^B", "toggle scenarios"),
-];
+const GLOBAL_KEY_HINTS: &[KeyHint] = &[("Esc", "quit"), ("Tab", "focus pane")];
 
 const SCENARIOS_KEY_HINTS: &[KeyHint] = &[("↑↓", "select")];
 
