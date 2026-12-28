@@ -10,13 +10,9 @@ use crate::app::{ActivePane, App};
 
 type KeyHint = (&'static str, &'static str);
 
-const GLOBAL_KEY_HINTS: &[KeyHint] = &[
-    ("Esc", "quit"),
-    ("Tab", "focus pane"),
-    ("^B", "toggle scenarios"),
-];
+const GLOBAL_KEY_HINTS: &[KeyHint] = &[("Esc", "quit"), ("Tab", "focus pane")];
 
-const SCENARIOS_KEY_HINTS: &[KeyHint] = &[("↑↓", "select")];
+const SCENARIOS_KEY_HINTS: &[KeyHint] = &[("↑↓", "select"), ("Space", "run flow")];
 
 pub fn render(frame: &mut Frame, area: Rect, app: &App) {
     let [left, right] = Layout::horizontal([Constraint::Fill(1); 2]).areas(area);
@@ -71,7 +67,7 @@ mod tests {
 
         assert!(left.contains("Esc: quit"), "{left:?}");
         assert!(!left.contains("select"), "{left:?}");
-        assert!(right.trim_end().ends_with("↑↓: select"), "{right:?}");
+        assert!(right.trim_end().ends_with("Space: run flow"), "{right:?}");
     }
 
     #[test]

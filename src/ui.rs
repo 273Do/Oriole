@@ -16,25 +16,20 @@ use crate::app::{ActivePane, App};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AppLayout {
-    pub scenarios: Option<Rect>,
+    pub scenarios: Rect,
     pub flow: Rect,
     pub detail: Rect,
     pub statusbar: Rect,
 }
 
 impl AppLayout {
-    pub fn new(area: Rect, scenarios_collapsed: bool) -> Self {
+    pub fn new(area: Rect) -> Self {
         let [main, statusbar] =
             Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(area);
-        let (scenarios, right) = if scenarios_collapsed {
-            (None, main)
-        } else {
-            let [scenarios, right] =
-                Layout::horizontal([Constraint::Percentage(30), Constraint::Fill(1)]).areas(main);
-            (Some(scenarios), right)
-        };
-        let [flow, detail] =
-            Layout::vertical([Constraint::Percentage(70), Constraint::Fill(1)]).areas(right);
+        let [side, flow] =
+            Layout::horizontal([Constraint::Percentage(30), Constraint::Fill(1)]).areas(main);
+        let [scenarios, detail] =
+            Layout::vertical([Constraint::Percentage(30), Constraint::Fill(1)]).areas(side);
 
         Self {
             scenarios,
@@ -46,12 +41,10 @@ impl AppLayout {
 }
 
 pub fn render(frame: &mut Frame, app: &App) {
-    let layout = AppLayout::new(frame.area(), app.scenarios_collapsed);
+    let layout = AppLayout::new(frame.area());
     let focused = |pane: ActivePane| app.active_pane == pane;
 
-    if let Some(area) = layout.scenarios {
-        scenarios::render(frame, area, app, focused(ActivePane::Scenarios));
-    }
+    scenarios::render(frame, layout.scenarios, app, focused(ActivePane::Scenarios));
     flow::render(frame, layout.flow, focused(ActivePane::Flow));
     detail::render(frame, layout.detail, focused(ActivePane::Detail));
     statusbar::render(frame, layout.statusbar, app);
@@ -76,22 +69,12 @@ mod tests {
 
     #[test]
     fn layout_splits_screen_into_panes() {
-        let layout = AppLayout::new(Rect::new(0, 0, 100, 41), false);
+        let layout = AppLayout::new(Rect::new(0, 0, 100, 41));
 
         assert_eq!(layout.statusbar, Rect::new(0, 40, 100, 1));
-        assert_eq!(layout.scenarios, Some(Rect::new(0, 0, 30, 40)));
-        assert_eq!(layout.flow, Rect::new(30, 0, 70, 28));
-        assert_eq!(layout.detail, Rect::new(30, 28, 70, 12));
-    }
-
-    #[test]
-    fn collapsed_scenarios_gives_full_width_to_right_side() {
-        let layout = AppLayout::new(Rect::new(0, 0, 100, 41), true);
-
-        assert_eq!(layout.scenarios, None);
-        assert_eq!(layout.flow, Rect::new(0, 0, 100, 28));
-        assert_eq!(layout.detail, Rect::new(0, 28, 100, 12));
-        assert_eq!(layout.statusbar, Rect::new(0, 40, 100, 1));
+        assert_eq!(layout.scenarios, Rect::new(0, 0, 30, 12));
+        assert_eq!(layout.detail, Rect::new(0, 12, 30, 28));
+        assert_eq!(layout.flow, Rect::new(30, 0, 70, 40));
     }
 
     #[test]
@@ -104,17 +87,13 @@ mod tests {
 
         terminal.draw(|frame| render(frame, &app)).unwrap();
 
-        let layout = AppLayout::new(Rect::new(0, 0, 100, 41), false);
+        let layout = AppLayout::new(Rect::new(0, 0, 100, 41));
         let buffer = terminal.backend().buffer();
 
         let corner = |area: Rect| &buffer[(area.x, area.y)];
         assert_eq!(corner(layout.flow).fg, MAIN_COLOR);
         assert!(!corner(layout.flow).modifier.contains(Modifier::DIM));
-        assert!(
-            corner(layout.scenarios.unwrap())
-                .modifier
-                .contains(Modifier::DIM)
-        );
+        assert!(corner(layout.scenarios).modifier.contains(Modifier::DIM));
         assert!(corner(layout.detail).modifier.contains(Modifier::DIM));
     }
 
@@ -127,7 +106,7 @@ mod tests {
             .draw(|frame| render(frame, &App::new(crate::loader::test_document())))
             .unwrap();
 
-        let statusbar = AppLayout::new(Rect::new(0, 0, 100, 41), false).statusbar;
+        let statusbar = AppLayout::new(Rect::new(0, 0, 100, 41)).statusbar;
         let buffer = terminal.backend().buffer();
         let key = &buffer[(statusbar.x + 1, statusbar.y)];
         let desc = &buffer[(statusbar.x + 4, statusbar.y)];
