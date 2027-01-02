@@ -5,12 +5,15 @@ use ratatui::{
     Frame,
     buffer::Buffer,
     layout::{Constraint, Layout, Rect},
-    style::{Style, Stylize},
+    style::Stylize,
     text::{Line, Span, Text},
     widgets::{Block, Padding, Widget},
 };
 
-use super::{pane_block, theme::MAIN_COLOR};
+use super::{
+    pane_block,
+    theme::{ACCENT_STYLE, ACTIVE_STYLE, INACTIVE_STYLE},
+};
 
 const PADDING_X: u16 = 1;
 const MARK_WIDTH: u16 = 2;
@@ -48,9 +51,9 @@ struct StepNode {
 impl NodeContent for StepNode {
     fn render(&self, ctx: &NodeRenderContext, buf: &mut Buffer) {
         let border = if ctx.selected {
-            Style::new().fg(MAIN_COLOR)
+            ACTIVE_STYLE
         } else {
-            Style::new().dim()
+            INACTIVE_STYLE
         };
         let block = Block::bordered()
             .border_style(border)
@@ -60,13 +63,13 @@ impl NodeContent for StepNode {
 
         let [mark, body] =
             Layout::horizontal([Constraint::Length(MARK_WIDTH), Constraint::Fill(1)]).areas(inner);
-        Span::from("●").fg(MAIN_COLOR).render(mark, buf);
+        Span::styled("●", ACTIVE_STYLE).render(mark, buf);
         Text::from(vec![
             Line::from(self.name.as_str()).bold(),
             Line::from(vec![
-                Span::from(self.method).bold().fg(MAIN_COLOR),
+                Span::styled(self.method, ACCENT_STYLE),
                 Span::raw(" "),
-                Span::from(self.path.as_str()).dim(),
+                Span::styled(self.path.as_str(), INACTIVE_STYLE),
             ]),
         ])
         .render(body, buf);

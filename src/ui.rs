@@ -7,11 +7,10 @@ mod theme;
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
-    style::Style,
     widgets::Block,
 };
 
-use self::theme::{INACTIVE_STYLE, MAIN_COLOR};
+use self::theme::{ACTIVE_STYLE, INACTIVE_STYLE};
 use crate::app::{ActivePane, App};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,7 +51,7 @@ pub fn render(frame: &mut Frame, app: &App) {
 
 fn pane_block(title: &str, focused: bool) -> Block<'_> {
     let border_style = if focused {
-        Style::new().fg(MAIN_COLOR)
+        ACTIVE_STYLE
     } else {
         INACTIVE_STYLE
     };
@@ -65,7 +64,7 @@ fn pane_block(title: &str, focused: bool) -> Block<'_> {
 mod tests {
     use ratatui::style::Modifier;
 
-    use super::*;
+    use super::{theme::MAIN_COLOR, *};
 
     #[test]
     fn layout_splits_screen_into_panes() {

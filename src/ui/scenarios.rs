@@ -3,14 +3,13 @@ use std::path::Path;
 use ratatui::{
     Frame,
     layout::Rect,
-    style::Style,
     text::{Line, Span},
     widgets::{List, ListItem, ListState},
 };
 
 use super::{
     pane_block,
-    theme::{INACTIVE_STYLE, MAIN_COLOR},
+    theme::{ACCENT_STYLE, INACTIVE_STYLE},
 };
 use crate::app::App;
 
@@ -21,11 +20,9 @@ pub fn render(frame: &mut Frame, area: Rect, app: &App, focused: bool) {
     let scenarios = doc.scenarios.iter().map(|s| item(&s.name, &s.file));
     let items = [all, project].into_iter().chain(scenarios);
 
-    let highlight = Style::new().fg(MAIN_COLOR).bold();
-
     let list = List::new(items)
         .block(pane_block("Scenarios", focused))
-        .highlight_style(highlight)
+        .highlight_style(ACCENT_STYLE)
         .highlight_symbol(">");
     frame.render_stateful_widget(
         list,
@@ -50,6 +47,7 @@ mod tests {
     use ratatui::{Terminal, backend::TestBackend};
 
     use super::*;
+    use crate::ui::theme::MAIN_COLOR;
 
     #[test]
     fn lists_all_project_then_scenarios_and_highlights_selection() {

@@ -1,11 +1,10 @@
 use ratatui::{
     Frame,
     layout::{Constraint, Layout, Rect},
-    style::Stylize,
     text::{Line, Span},
 };
 
-use super::theme::{INACTIVE_STYLE, MAIN_COLOR};
+use super::theme::{ACCENT_STYLE, INACTIVE_STYLE};
 use crate::app::{ActivePane, App};
 
 type KeyHint = (&'static str, &'static str);
@@ -37,7 +36,7 @@ fn hint_line(hints: &[KeyHint]) -> Line<'static> {
         .flat_map(|(key, desc)| {
             [
                 Span::raw(" "),
-                Span::from(*key).fg(MAIN_COLOR).bold(),
+                Span::styled(*key, ACCENT_STYLE),
                 Span::styled(format!(": {desc} "), INACTIVE_STYLE),
             ]
         })
