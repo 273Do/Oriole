@@ -1,34 +1,87 @@
-use rataflow::{FitViewOptions, Flow, Sugiyama};
-use ratatui::{Frame, layout::Rect};
+use rataflow::{
+    Edge, FitViewOptions, Flow, Node, NodeContent, NodeRenderContext, StepEdge, Sugiyama,
+};
+use ratatui::{
+    Frame,
+    buffer::Buffer,
+    layout::{Constraint, Layout, Rect},
+    style::{Style, Stylize},
+    text::{Line, Span, Text},
+    widgets::{Block, Padding, Widget},
+};
 
-use super::pane_block;
+use super::{pane_block, theme::MAIN_COLOR};
 
-const DEMO_EDGES: &[(&str, &str)] = &[
-    ("sign_in", "profile"),
-    ("profile", "recent_posts"),
-    ("profile", "unread_notifications"),
-    ("profile", "stats"),
-];
+const PADDING_X: u16 = 1;
+const MARK_WIDTH: u16 = 2;
 
 pub fn render(frame: &mut Frame, area: Rect, focused: bool) {
     let block = pane_block("Flow", focused);
 
-    let Ok(flow) = Flow::from_edges(
-        DEMO_EDGES,
-        Sugiyama::horizontal()
-            .with_auto_size()
-            .with_node_spacing(1.0)
-            .with_rank_spacing(3.0),
-    ) else {
+    let nodes = vec![
+        node("sign_in", "POST", "/auth/login"),
+        node("profile", "GET", "/users/me"),
+    ];
+    let edges: Vec<Edge<StepEdge>> = vec![Edge::new("e1", "sign_in", "profile")];
+
+    let Ok(flow) = Flow::with_graph(nodes, edges) else {
         frame.render_widget(block, area);
         return;
     };
     let mut flow = flow.block(block);
-    // 縮小すると文字が潰れるので、等倍のまま中央に置く
+    flow.apply_layout(Sugiyama::horizontal().with_rank_spacing(3.0));
     flow.request_fit_view_with_options(FitViewOptions {
         min_zoom: Some(1.0),
         max_zoom: Some(1.0),
         ..FitViewOptions::default()
     });
     frame.render_widget(&mut flow, area);
+}
+
+#[derive(Debug)]
+struct StepNode {
+    name: String,
+    method: &'static str,
+    path: String,
+}
+
+impl NodeContent for StepNode {
+    fn render(&self, ctx: &NodeRenderContext, buf: &mut Buffer) {
+        let border = if ctx.selected {
+            Style::new().fg(MAIN_COLOR)
+        } else {
+            Style::new().dim()
+        };
+        let block = Block::bordered()
+            .border_style(border)
+            .padding(Padding::horizontal(PADDING_X));
+        let inner = block.inner(ctx.area);
+        block.render(ctx.area, buf);
+
+        let [mark, body] =
+            Layout::horizontal([Constraint::Length(MARK_WIDTH), Constraint::Fill(1)]).areas(inner);
+        Span::from("●").fg(MAIN_COLOR).render(mark, buf);
+        Text::from(vec![
+            Line::from(self.name.as_str()).bold(),
+            Line::from(vec![
+                Span::from(self.method).bold().fg(MAIN_COLOR),
+                Span::raw(" "),
+                Span::from(self.path.as_str()).dim(),
+            ]),
+        ])
+        .render(body, buf);
+    }
+}
+
+fn node(id: &str, method: &'static str, path: &str) -> Node<StepNode> {
+    let body_width = id.len().max(method.len() + 1 + path.len());
+
+    let width = body_width + 2 + 2 * PADDING_X as usize + MARK_WIDTH as usize;
+    let content = StepNode {
+        name: id.into(),
+        method,
+        path: path.into(),
+    };
+
+    Node::new(id, (0.0, 0.0), (width as f64, 4.0), content)
 }
