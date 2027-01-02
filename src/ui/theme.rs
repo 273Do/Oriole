@@ -8,19 +8,19 @@ pub const ACTIVE_STYLE: Style = Style::new().fg(MAIN_COLOR);
 pub const ACCENT_STYLE: Style = Style::new().fg(MAIN_COLOR).add_modifier(Modifier::BOLD);
 pub const INACTIVE_STYLE: Style = Style::new().add_modifier(Modifier::DIM);
 
-pub const GET_COLOR: Color = Color::Rgb(0x56, 0xC2, 0xCF);
-pub const HEAD_COLOR: Color = Color::Rgb(0x4F, 0x9A, 0xA3);
-pub const OPTIONS_COLOR: Color = Color::Rgb(0x8C, 0x8C, 0x8C);
-pub const POST_COLOR: Color = Color::Rgb(0xD9, 0xB8, 0x4A);
-pub const PUT_COLOR: Color = Color::Rgb(0x9A, 0x7F, 0xD6);
-pub const PATCH_COLOR: Color = Color::Rgb(0xBB, 0xA6, 0xEE);
-pub const DELETE_COLOR: Color = Color::Rgb(0xD9, 0x66, 0x9F);
+pub const GET_COLOR: Color = Color::Rgb(86, 194, 207);
+pub const HEAD_COLOR: Color = Color::Rgb(79, 154, 163);
+pub const OPTIONS_COLOR: Color = Color::Rgb(140, 140, 140);
+pub const POST_COLOR: Color = Color::Rgb(217, 184, 74);
+pub const PUT_COLOR: Color = Color::Rgb(154, 127, 214);
+pub const PATCH_COLOR: Color = Color::Rgb(187, 166, 238);
+pub const DELETE_COLOR: Color = Color::Rgb(217, 102, 159);
 
-pub const SUCCESS_COLOR: Color = Color::Rgb(0x8C, 0xC8, 0x5A);
-pub const FAILURE_COLOR: Color = Color::Rgb(0xE5, 0x53, 0x3D);
-pub const RUNNING_COLOR: Color = Color::Rgb(0xE8, 0x8B, 0x3C);
-pub const PENDING_COLOR: Color = Color::Rgb(0x8C, 0x8C, 0x8C);
-pub const SELECTED_COLOR: Color = Color::Rgb(0x4F, 0x8E, 0xF0);
+pub const SUCCESS_COLOR: Color = Color::Rgb(140, 200, 90);
+pub const FAILURE_COLOR: Color = Color::Rgb(229, 83, 61);
+pub const RUNNING_COLOR: Color = Color::Rgb(232, 139, 60);
+pub const PENDING_COLOR: Color = Color::Rgb(140, 140, 140);
+pub const SELECTED_COLOR: Color = Color::Rgb(79, 142, 240);
 
 pub const fn method_style(method: Method) -> Style {
     let color = match method {
