@@ -10,7 +10,7 @@ use std::{
 use serde::de::DeserializeOwned;
 use uuid::Uuid;
 
-pub use raw::{Project, Scenario};
+pub use raw::{Method, Project, Scenario};
 pub use validate::ValidationError;
 
 #[derive(Debug)]
